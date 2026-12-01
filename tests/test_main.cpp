@@ -166,3 +166,89 @@ TEST(RegressionTest, MissionE_Hover) {
     EXPECT_EQ(static_cast<int>(res.price_ammo), 45);
     EXPECT_EQ(static_cast<int>(res.max_netto), 45);
 }
+
+#include "adapter_logic.h"
+#include "history_buffer.h"
+#include "net_codec.h"
+
+TEST(AdapterLogicTest, ProcessTcpFrameAndUdpGet) {
+    HistoryBuffer history;
+    std::string tcp_frame =
+        "SCENARIO 1 hover\n"
+        "120.0\n"
+        "5.0 0.0\n"
+        "4\n"
+        "300.0 400.0 20 LOGISTICS\n"
+        "300.0 450.0 15 PERSONNEL\n"
+        "260.0 380.0 15 PERSONNEL\n"
+        "340.0 380.0 15 PERSONNEL\n";
+
+    ASSERT_TRUE(adapter_logic::process_tcp_frame(tcp_frame, history));
+
+    auto [oldest, newest] = history.getState();
+    EXPECT_EQ(oldest, 1);
+    EXPECT_EQ(newest, 1);
+
+    // STATUS request
+    std::string status_req = net_codec::encode_datagram("STATUS");
+    auto responses = adapter_logic::handle_udp_request(status_req, history);
+    ASSERT_EQ(responses.size(), 1u);
+
+    std::string status_resp_payload;
+    ASSERT_TRUE(net_codec::decode_datagram(responses[0], status_resp_payload));
+    EXPECT_EQ(status_resp_payload, "STATE 1 1");
+
+    // GET 1 -1 (All parts)
+    std::string get_all_req = net_codec::encode_datagram("GET 1 -1");
+    responses = adapter_logic::handle_udp_request(get_all_req, history);
+    EXPECT_EQ(responses.size(), 13u); // 4 targets + 9 = 13 parts
+
+    // Verify part 0 (model)
+    std::string part0_payload;
+    ASSERT_TRUE(net_codec::decode_datagram(responses[0], part0_payload));
+    EXPECT_EQ(part0_payload, "DATA 1 0 13 hover");
+
+    // Verify part 10 (ammo_name)
+    std::string part10_payload;
+    ASSERT_TRUE(net_codec::decode_datagram(responses[10], part10_payload));
+    EXPECT_EQ(part10_payload, "DATA 1 10 13 Frag");
+
+    // Verify part 12 (ammo_radius)
+    std::string part12_payload;
+    ASSERT_TRUE(net_codec::decode_datagram(responses[12], part12_payload));
+    EXPECT_EQ(part12_payload, "DATA 1 12 13 60.00");
+}
+
+TEST(AdapterLogicTest, HandlesExpiredAndUnknownErrors) {
+    HistoryBuffer history;
+
+    // Fill history with 18 records (capacity is 16, so 1 and 2 will expire)
+    for (int i = 1; i <= 18; ++i) {
+        ScenarioRecord rec;
+        rec.id = i;
+        rec.total_parts = 1;
+        rec.parts.push_back("test");
+        history.addRecord(rec);
+    }
+
+    auto [oldest, newest] = history.getState();
+    EXPECT_EQ(oldest, 3);
+    EXPECT_EQ(newest, 18);
+
+    // Request expired scenario id=1
+    std::string expired_req = net_codec::encode_datagram("GET 1 -1");
+    auto responses = adapter_logic::handle_udp_request(expired_req, history);
+    ASSERT_EQ(responses.size(), 1u);
+    std::string exp_payload;
+    ASSERT_TRUE(net_codec::decode_datagram(responses[0], exp_payload));
+    EXPECT_EQ(exp_payload, "ERR 1 EXPIRED");
+
+    // Request unknown scenario id=99
+    std::string unknown_req = net_codec::encode_datagram("GET 99 -1");
+    responses = adapter_logic::handle_udp_request(unknown_req, history);
+    ASSERT_EQ(responses.size(), 1u);
+    std::string unk_payload;
+    ASSERT_TRUE(net_codec::decode_datagram(responses[0], unk_payload));
+    EXPECT_EQ(unk_payload, "ERR 99 UNKNOWN");
+}
+

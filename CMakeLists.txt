@@ -22,6 +22,10 @@ add_executable(app src/main.cpp)
 # 3. Зв'язуємо застосунок із ядром
 target_link_libraries(app PRIVATE core)
 
+# 3.1. Ціль - Адаптер ядра (HW 10 Target)
+add_executable(core_adapter src/adapter_main.cpp src/adapter_logic.cpp)
+target_link_libraries(core_adapter PRIVATE core)
+
 # 4. Налаштування санітайзерів
 if(ENABLE_SANITIZERS)
     if(MSVC)
@@ -51,7 +55,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(googletest)
 
 # Створюємо ціль з тестами та лінкуємо до власного ядра(core)  та gtest_main
-add_executable(unit_test tests/test_main.cpp)
+add_executable(unit_test tests/test_main.cpp src/adapter_logic.cpp)
 target_link_libraries(unit_test PRIVATE core gtest_main)
 
 # Реєструємо тести у CTest
