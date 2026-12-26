@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.14)
+cmake_minimum_required(VERSION 3.16)
 project(drone_target_system CXX)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -54,7 +54,7 @@ FetchContent_Declare(
 # Робимо GTest доступним для проекту
 FetchContent_MakeAvailable(googletest)
 
-# Створюємо ціль з тестами та лінкуємо до власного ядра(core)  та gtest_main
+# Створюємо ціль з тестами та лінкуємо до власного ядра(core) та gtest_main
 add_executable(unit_test tests/test_main.cpp src/adapter_logic.cpp)
 target_link_libraries(unit_test PRIVATE core gtest_main)
 
@@ -62,10 +62,20 @@ target_link_libraries(unit_test PRIVATE core gtest_main)
 include(GoogleTest)
 gtest_discover_tests(unit_test)
 
-#Автоматичний запуск тестів піcля збірки у режимі Debug
+# Автоматичний запуск тестів піcля збірки у режимі Debug
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     add_custom_command(
         TARGET unit_test POST_BUILD
         COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
     )
 endif()
+
+# 5. Тестовий застосунок Qt (HW 11 Target) - необов'язкова залежність
+find_package(Qt6 COMPONENTS Quick QuickControls2 QUIET)
+if(Qt6_FOUND)
+    message(STATUS "Qt6 знайдено. Додаємо ціль тестового застосунку (qt_test_app).")
+    add_subdirectory(qt_test_app)
+else()
+    message(STATUS "Qt6 не знайдено. Тестовий застосунок (qt_test_app) пропущено.")
+endif()
+
