@@ -80,6 +80,16 @@ int try_connect_tcp_server(const std::string& host, int port) {
         }
     }
 
+    if (flags >= 0) {
+        ::fcntl(fd, F_SETFL, flags);
+    }
+
+    std::cout << "[Adapter] Connected to TCP server at " << host << ":" << port << "\n";
+    return fd;
+}
+
+} // namespace
+
 
 int main(int argc, char* argv[]) {
     std::string tcp_host = "server";
@@ -195,12 +205,3 @@ int main(int argc, char* argv[]) {
     return 0;
 }
 
-    if (flags >= 0) {
-        ::fcntl(fd, F_SETFL, flags);
-    }
-
-    std::cout << "[Adapter] Connected to TCP server at " << host << ":" << port << "\n";
-    return fd;
-}
-
-} // namespace

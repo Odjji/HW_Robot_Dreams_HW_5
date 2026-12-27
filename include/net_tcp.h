@@ -8,9 +8,16 @@
 #ifndef NET_TCP_H
 #define NET_TCP_H
 
+#ifdef _WIN32
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#pragma comment(lib, "ws2_32.lib")
+#else
 #include <netdb.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
+#endif
+
 
 #include <cstddef>
 #include <cstdint>
