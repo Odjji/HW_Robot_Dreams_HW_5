@@ -22,9 +22,13 @@ add_executable(app src/main.cpp)
 # 3. Зв'язуємо застосунок із ядром
 target_link_libraries(app PRIVATE core)
 
-# 3.1. Ціль - Адаптер ядра (HW 10 Target)
-add_executable(core_adapter src/adapter_main.cpp src/adapter_logic.cpp)
-target_link_libraries(core_adapter PRIVATE core)
+# 3.1. Ціль - Адаптер ядра (HW 10 Target - призначений для Linux/Docker борту)
+if(NOT WIN32)
+    add_executable(core_adapter src/adapter_main.cpp src/adapter_logic.cpp)
+    target_link_libraries(core_adapter PRIVATE core)
+endif()
+
+
 
 # 4. Налаштування санітайзерів
 if(ENABLE_SANITIZERS)
@@ -57,6 +61,10 @@ FetchContent_MakeAvailable(googletest)
 # Створюємо ціль з тестами та лінкуємо до власного ядра(core) та gtest_main
 add_executable(unit_test tests/test_main.cpp src/adapter_logic.cpp)
 target_link_libraries(unit_test PRIVATE core gtest_main)
+if(WIN32)
+    target_link_libraries(unit_test PRIVATE ws2_32)
+endif()
+
 
 # Реєструємо тести у CTest
 include(GoogleTest)
@@ -70,12 +78,14 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     )
 endif()
 
-# 5. Тестовий застосунок Qt (HW 11 Target) - необов'язкова залежність
-find_package(Qt6 COMPONENTS Quick QuickControls2 QUIET)
+# 5. Тестовий застосунок Qt (HW 11) та Операторський застосунок (HW 12)
+find_package(Qt6 COMPONENTS Quick QuickControls2 Network QUIET)
 if(Qt6_FOUND)
-    message(STATUS "Qt6 знайдено. Додаємо ціль тестового застосунку (qt_test_app).")
+    message(STATUS "Qt6 знайдено. Додаємо цілі Qt-застосунків.")
     add_subdirectory(qt_test_app)
+    add_subdirectory(operator_app)
 else()
-    message(STATUS "Qt6 не знайдено. Тестовий застосунок (qt_test_app) пропущено.")
+    message(STATUS "Qt6 не знайдено. Qt-застосунки пропущено.")
 endif()
+
 

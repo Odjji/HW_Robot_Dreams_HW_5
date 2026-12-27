@@ -219,6 +219,37 @@ TEST(AdapterLogicTest, ProcessTcpFrameAndUdpGet) {
     EXPECT_EQ(part12_payload, "DATA 1 12 13 60.00");
 }
 
+#include "../operator_app/ScenarioParser.h"
+
+TEST(ScenarioParserTest, ParsesValidDatagramLines) {
+    std::vector<std::string> lines = {
+        "hover",
+        "5.0",
+        "0.0 1.5",
+        "1",
+        "260.0 380.0 15 PERSONNEL",
+        "260.0 380.0",
+        "260.0 375.0",
+        "Frag",
+        "1 100.0 50.0 50.0",
+        "25.0"
+    };
+
+    auto res = ScenarioParser::parse(10, lines);
+    ASSERT_TRUE(res.has_value());
+    EXPECT_EQ(res->id, 10u);
+    EXPECT_EQ(res->trajectoryModel, "hover");
+    EXPECT_DOUBLE_EQ(res->altitude, 5.0);
+    EXPECT_DOUBLE_EQ(res->windX, 0.0);
+    EXPECT_DOUBLE_EQ(res->windY, 1.5);
+    ASSERT_EQ(res->targets.size(), 1u);
+    EXPECT_DOUBLE_EQ(res->targets[0].x, 260.0);
+    EXPECT_EQ(res->targets[0].type, "PERSONNEL");
+    EXPECT_EQ(res->ammoName, "Frag");
+    EXPECT_DOUBLE_EQ(res->blastRadius, 25.0);
+}
+
+
 TEST(AdapterLogicTest, HandlesExpiredAndUnknownErrors) {
     HistoryBuffer history;
 
