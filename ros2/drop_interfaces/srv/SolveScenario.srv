@@ -1,0 +1,7 @@
+int64 id
+string model
+Scenario scenario
+---
+bool accepted
+string error
+Solution solution

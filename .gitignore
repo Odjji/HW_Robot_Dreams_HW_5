@@ -1,0 +1,16 @@
+# Build & Temporary Directories
+build/
+install/
+log/
+.qtcreator/
+*.user
+.pio/
+.vscode/
+
+# Binary & Executable outputs
+*.exe
+*.o
+*.a
+*.so
+*.dylib
+*.mp4

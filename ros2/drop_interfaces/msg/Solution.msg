@@ -1,0 +1,10 @@
+float64 impact_x
+float64 impact_y
+float64 release_x
+float64 release_y
+string ammo
+float64 radius_m
+int32 destroyed
+int32 value_sum
+int32 price
+int32 net

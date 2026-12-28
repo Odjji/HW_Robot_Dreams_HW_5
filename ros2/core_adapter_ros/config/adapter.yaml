@@ -1,0 +1,4 @@
+core_adapter:
+  ros__parameters:
+    udp_port: 9000
+    history_size: 16

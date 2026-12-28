@@ -1,0 +1,21 @@
+services:
+  onboard:                      # борт: ros2 launch core_adapter_ros onboard.launch.py
+    build:
+      context: .
+      dockerfile: ros2/Dockerfile
+    volumes:
+      - generator-state:/state
+
+  proxy:                        # проксі нестабільного каналу (UDP)
+    image: python:3.11-slim
+    volumes:
+      - ./board_mock:/app
+    ports:
+      - "9500:9500/udp"
+    command: python /app/proxy.py
+    depends_on:
+      - onboard
+
+volumes:
+  generator-state:
+
