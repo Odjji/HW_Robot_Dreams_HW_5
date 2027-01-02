@@ -1,0 +1,5 @@
+[wokwi]
+version = 1
+firmware = 'src/main.cpp'
+elf = 'src/main.cpp'
+
