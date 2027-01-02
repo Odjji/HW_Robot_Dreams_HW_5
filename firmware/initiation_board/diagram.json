@@ -1,0 +1,242 @@
+{
+  "version": 1,
+  "author": "MilTech C++",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "potAlt",
+      "top": -140,
+      "left": -200,
+      "attrs": {
+        "value": "512"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "potSpd",
+      "top": -140,
+      "left": -100,
+      "attrs": {
+        "value": "512"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "swArm",
+      "top": -130,
+      "left": 20,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo",
+      "top": -150,
+      "left": 180,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledArmed",
+      "top": -60,
+      "left": 330,
+      "attrs": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rArmed",
+      "top": 20,
+      "left": 300,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btnArm",
+      "top": 230,
+      "left": -230,
+      "attrs": {
+        "color": "green",
+        "label": "ARM"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btnRel",
+      "top": 230,
+      "left": -120,
+      "attrs": {
+        "color": "red",
+        "label": "REL"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btnDisarm",
+      "top": 230,
+      "left": -10,
+      "attrs": {
+        "color": "blue",
+        "label": "DISARM"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "esp:4",
+      "esp:16",
+      "orange",
+      []
+    ],
+    [
+      "potAlt:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "potAlt:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "potAlt:SIG",
+      "esp:34",
+      "green",
+      []
+    ],
+    [
+      "potSpd:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "potSpd:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "potSpd:SIG",
+      "esp:35",
+      "green",
+      []
+    ],
+    [
+      "swArm:1",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "swArm:2",
+      "esp:27",
+      "violet",
+      []
+    ],
+    [
+      "swArm:3",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "servo:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "servo:V+",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "servo:PWM",
+      "esp:18",
+      "orange",
+      []
+    ],
+    [
+      "esp:26",
+      "rArmed:1",
+      "red",
+      []
+    ],
+    [
+      "rArmed:2",
+      "ledArmed:A",
+      "red",
+      []
+    ],
+    [
+      "ledArmed:C",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "btnArm:1.l",
+      "esp:32",
+      "green",
+      []
+    ],
+    [
+      "btnArm:2.l",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "btnRel:1.l",
+      "esp:33",
+      "red",
+      []
+    ],
+    [
+      "btnRel:2.l",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "btnDisarm:1.l",
+      "esp:25",
+      "blue",
+      []
+    ],
+    [
+      "btnDisarm:2.l",
+      "esp:GND.1",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}
